@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <CapacitiveSensor.h>
 #include <Servo.h>
-#include "LightSensor.h"
+#include "StartStop.h"
 #include "Display.h"
 
 class Game {
@@ -33,8 +33,8 @@ const int ledPin1 = 12;
 
 // USED FOR UFO TOUCH
 int ufoWirePin = 4;
-int ufoWireState;
-int lastUfoWireState = HIGH;
+int ufoWireStateTouch;                     // kretsen för game wire. vid nudd sluts den och då blir state LOW
+int lastUfoWireStateTouch = HIGH;           // öppen krets = no touch = HIGH
 int hitCounter;
 unsigned long prevTime = millis();
 
@@ -49,11 +49,16 @@ int lastButtonState = HIGH;
 bool ufoInAir = false;
 bool startButtonWasPressed = false;
 
-// LIGHT SENSORS
-LightSensor lightsensor;
-const int lightSensorPinA = A0;
-const int lightSensorPinB = A1;
-const int lightThreshold = 800;               
+// START AND STOP CIRCUITS
+int startStopPinA = 2;             //not used in game.cpp, just for readability
+int startStopPinB = 8;            //not used in game.cpp, just for readability
+int StartStopStateA;
+int StartStopStateB;
+int lastStartStopStateA;
+int lastStartStopStateB;
+
+StartStop startstop;
+
 
 // DISPLAY
 Display controlDisplay;
