@@ -5,8 +5,8 @@
 
 Game::Game() 
 :   controlDisplay(0x27),
-    highScoreDisplay(0x3F),
-    lightsensor(lightSensorPinA, lightSensorPinB, lightThreshold) {
+    highScoreDisplay(0x26),
+    startstop(2, 8) {
 }
 
 void Game::begin() {
@@ -15,6 +15,7 @@ void Game::begin() {
   pinMode(ledPin1, OUTPUT);
   pinMode(startButtonPin, INPUT_PULLUP);
   pinMode(ufoWirePin, INPUT_PULLUP);
+  pinMode(ufoWireStateTouch, INPUT_PULLUP);
   continousServo.attach(9);
   continousServo.write(servoIsStill);
   controlDisplay.initiateDisplay();
@@ -29,19 +30,18 @@ void Game::update() {
   // SIFFROR VI MÄTER
   unsigned long currentTime = millis();
   highScoreDisplay.printHighScore(highScore);
-  //Serial.println(analogRead(lightSensorPinA));                               //så vi ser vad ljus-ensorvärdet är
 
   switch(gamestate){
 
     case WAIT_FOR_START_BUTTON:
      buttonState = digitalRead(startButtonPin);
-      controlDisplay.pressButtonMessage();
+      controlDisplay.pressButtonMessage();      //loops until oblivion, change too bool type ish
 
       // Detect a new button press and reset game
       if (buttonState == LOW && lastButtonState == HIGH) {
         controlDisplay.resetTimer();
         hitCounter = 0;
-        lastUfoWireState = HIGH;
+        lastUfoWireStateTouch = HIGH;
         gamestate = CHECK_UFO_ON_PLATFORM;
         delay(10); // Simple button debounce
       }
@@ -53,23 +53,19 @@ void Game::update() {
 
     case CHECK_UFO_ON_PLATFORM:
 
-      if(lightsensor.ufoIsOnPlatform()){
+      if(startstop.ufoIsOnPlatform()){
         gamestate = READY;
       }
       else{
         controlDisplay.ufoNotOnPlatformMessage();
-        //delay(5000);                                      // test code, delete later
-        gamestate = READY;                                // test code, delete later
       }
 
       break;
 
     case READY:
     controlDisplay.liftUfoToStartMessage();
-    delay(2000);                                          // test code, delete later
-    gamestate = PLAYING;                                  // test code, delete later
-
-      if(lightsensor.ufoHasLifted()){
+    
+      if(startstop.ufoHasLifted()){
         gamestate = PLAYING;
       }
 
@@ -78,9 +74,9 @@ void Game::update() {
     
     case PLAYING:
       controlDisplay.timer();
-      ufoWireState = digitalRead(ufoWirePin);
+      ufoWireStateTouch = digitalRead(ufoWirePin);
 
-      if(lightsensor.isFinishReached()){
+      if(startstop.isFinishReached()){
         gamestate = GAME_OVER;
         break;
       }
@@ -88,7 +84,7 @@ void Game::update() {
         // TOUCH SENSOR. CONTROLS LIGHTS, NR OF HITS
       if(currentTime - prevTime > 200){        // vi checkar för nudd varje 0,2 sekunder
         
-        if (ufoWireState == LOW && lastUfoWireState == HIGH) {                           // if det är en ny touch
+        if (ufoWireStateTouch == LOW && lastUfoWireStateTouch == HIGH) {                           // if det är en ny touch
           hitCounter++;                                            
           controlDisplay.printTimePenalty(hitCounter * 5);
           Serial.println("was a touch!");
@@ -98,7 +94,7 @@ void Game::update() {
           digitalWrite(ledPin1, LOW);
         } 
 
-        lastUfoWireState = ufoWireState;                    
+        lastUfoWireStateTouch = ufoWireStateTouch;                    
         prevTime = currentTime;
       }
 
@@ -107,8 +103,7 @@ void Game::update() {
           continousServo.write(100);
           // light up led strip at random
           // play sounds at random
-         // gamestate = GAME_OVER;                          // test code, delete later
-        
+                
         }
         else if(hitCounter == 0){
           continousServo.write(92);
