@@ -47,7 +47,7 @@ int startButtonPin = 7;
 int buttonState;
 int lastButtonState = HIGH;
 bool ufoInAir = false;
-bool startButtonWasPressed = false;
+bool resetButtonPress = false;
 
 // START AND STOP CIRCUITS
 int startStopPinA = 2;             //not used in game.cpp, just for readability
@@ -69,14 +69,7 @@ int currentPlayerScore;
 int highScore = 10;
 
 GameState gamestate = WAIT_FOR_START_BUTTON;
-
-// TRYING BUTTON 
-int lastButtonReading = HIGH;
-int stableButtonState = HIGH;
-
-unsigned long lastDebounceTime = 0;
-const unsigned long debounceDelay = 0;
-
+GameState lastGamestate = GAME_OVER;
 
 
 };
