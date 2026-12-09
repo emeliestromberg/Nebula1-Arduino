@@ -8,7 +8,15 @@
 #define LED_PIN 12
 
 void initLEDs();
-void runLEDAnimation();
-void turnAllBlue();
+
+void waitingCaseOneRedMoving();
+
+void randomPlayingColors();
+
+void turnAllRed();
+
+void turnAllGreen();
+
+void blinkAllGreen();
 
 #endif
