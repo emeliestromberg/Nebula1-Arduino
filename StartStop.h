@@ -15,12 +15,13 @@ class StartStop{
     int lastStartPinState;
     int lastFinishPinState;
 
-    unsigned long currentTime = millis();
 
   public:
     StartStop(int pinA, int pinB);
 
     bool ufoIsOnPlatform();
+
+    void prepareLiftDetection();
     
     bool ufoHasLifted();
 
