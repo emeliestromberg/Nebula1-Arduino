@@ -12,7 +12,6 @@ Game::Game()
 void Game::begin() {
 
   // DEKLARERA PINS OCH OBJEKT
-  pinMode(ledPin1, OUTPUT);
   pinMode(startButtonPin, INPUT_PULLUP);
   pinMode(ufoWirePin, INPUT_PULLUP);
 
@@ -25,8 +24,11 @@ void Game::begin() {
   hitCounter = 0;
 
   lastButtonState = HIGH;
-    lastUfoWireStateTouch = HIGH;
-    prevTime = millis();
+  lastUfoWireStateTouch = HIGH;
+  prevTime = millis();
+
+  initLEDs();
+
 }
 
 
@@ -38,7 +40,8 @@ void Game::update() {
   switch(gamestate){
 
     case WAIT_FOR_START_BUTTON:
-     buttonState = digitalRead(startButtonPin);
+      buttonState = digitalRead(startButtonPin);
+      runLEDAnimation();
 
       // Make sure press button display only is shown once
       if (stateChanged) {
@@ -87,6 +90,7 @@ void Game::update() {
 
     
     case PLAYING:
+      turnAllBlue();
       controlDisplay.timer();
       ufoWireStateTouch = digitalRead(ufoWirePin);
       buttonState = digitalRead(startButtonPin);
@@ -114,9 +118,6 @@ void Game::update() {
           hitCounter++;                                            
           controlDisplay.printTimePenalty(hitCounter * 5);
         }
-        else{
-          digitalWrite(ledPin1, LOW);
-        } 
 
         lastUfoWireStateTouch = ufoWireStateTouch;                    
         prevTime = currentTime;
@@ -148,7 +149,7 @@ void Game::update() {
       // STOP EVERYTHING
       controlDisplay.stopTimer();
       continousServo.write(servoIsStill);
-      digitalWrite(ledPin1, LOW);
+      runLEDAnimation();
 
       if(!resetButtonPress){  // NORMAL FINISH  
        
