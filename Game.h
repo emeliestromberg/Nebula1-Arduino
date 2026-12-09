@@ -5,6 +5,7 @@
 #include <Servo.h>
 #include "StartStop.h"
 #include "Display.h"
+#include "LEDStrip.h"
 
 class Game {
 
@@ -27,9 +28,6 @@ enum GameState{
 
 private:
 
-// USED FOR LIGHTS
-const int ledPin1 = 12;
-
 
 // USED FOR UFO TOUCH
 int ufoWirePin = 4;
@@ -41,6 +39,7 @@ unsigned long prevTime = millis();
 // USED FOR MOTORS
 Servo continousServo;
 int servoIsStill = 86;
+
 
 // USED FOR GAME CONTROL            //this needs implementing
 int startButtonPin = 7;
