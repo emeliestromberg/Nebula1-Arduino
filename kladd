@@ -22,3 +22,41 @@ Serial.println("We are in case 1");
 
     lastButtonReading = reading;
 
+//här ligger ljud koden som testar alla ljud
+
+
+#include <SoftwareSerial.h>
+#include <DFRobotDFPlayerMini.h>
+
+SoftwareSerial mySerial(2, 3);
+DFRobotDFPlayerMini myDFPlayer;
+
+void setup() {
+  Serial.begin(9600);
+  mySerial.begin(9600);
+
+  Serial.println("Startar DFPlayer...");
+
+  if (!myDFPlayer.begin(mySerial)) {
+    Serial.println("DFPlayer hittades inte!");
+    while (true);
+  }
+
+  Serial.println("DFPlayer redo!");
+
+  myDFPlayer.volume(20);
+  delay(1000);
+}
+
+void loop() {
+
+  for (int i = 1; i <= 9; i++) {
+
+    Serial.print("Spelar ljud nummer: ");
+    Serial.println(i);
+
+    myDFPlayer.playMp3Folder(i);
+
+    delay(3000);
+  }
+}
