@@ -4,16 +4,18 @@
 StartStop::StartStop(int pinA, int pinB){
   startStopPinA = pinA;
   startStopPinB = pinB;
-  pinMode(startStopPinA, INPUT_PULLUP);
-  pinMode(startStopPinB, INPUT_PULLUP);
 
- 
   startPin = -1;                    
   finishPin = -1;         
 
   lastStartPinState = LOW; 
   lastFinishPinState = HIGH;    
-}     
+}
+
+void StartStop::begin() {
+  pinMode(startStopPinA, INPUT_PULLUP);
+  pinMode(startStopPinB, INPUT_PULLUP);
+}
 
 bool StartStop::ufoIsOnPlatform() {
 
@@ -53,26 +55,27 @@ bool StartStop::ufoIsOnPlatform() {
   }
 }
 
+void StartStop::prepareLiftDetection() {
+
+    if (startPin != -1) {
+        lastStartPinState = digitalRead(startPin);
+    }
+}
 
 
 bool StartStop::ufoHasLifted() {
 
-  if (startPin == -1) {
-    return false;
-  }
+ if (startPin == -1) {
+        return false;
+    }
 
-  int currentStartPinState = digitalRead(startPin);
+    int currentStartPinState = digitalRead(startPin);
 
-  // Detect when UFO leaves the platform
-  if (currentStartPinState == HIGH && lastStartPinState == LOW) {
+    bool lifted = (lastStartPinState == LOW && currentStartPinState == HIGH);
 
     lastStartPinState = currentStartPinState;
-    return true;
-  }
 
-  lastStartPinState = currentStartPinState;
-
-  return false;
+    return lifted;
 }
 
 bool StartStop::isFinishReached() {
