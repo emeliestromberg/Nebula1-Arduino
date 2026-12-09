@@ -167,7 +167,7 @@ void Game::update() {
 
           if(normalFinish){
             currentPlayerScore = controlDisplay.getPlayerTime() + hitCounter * 5;
-            controlDisplay.PlayerScoreMessage();
+            controlDisplay.PlayerScoreMessage(currentPlayerScore);
             gameOverTimer = currentTime;
             gameOverState = NORMAL_FINISH;
           }
