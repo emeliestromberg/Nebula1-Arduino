@@ -37,5 +37,5 @@ void Speaker::begin(){
 }
 
 void Speaker::silence(){
-  myDFPlayer.stop(;
+  myDFPlayer.stop();
 }
