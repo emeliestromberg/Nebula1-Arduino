@@ -24,7 +24,6 @@ void Display::timer() {
     startTime = millis();
     lcd.clear();
     timerRunning = true;
-    lcd.clear();
   }
 
   // Update timer
@@ -37,7 +36,7 @@ void Display::timer() {
 
     lcd.setCursor(6, 0);
     lcd.print(elapsedTime);
-    lcd.print(" sec");
+    lcd.print(" sec   ");
   }
 }
 
