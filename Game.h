@@ -72,7 +72,7 @@ Speaker speaker2;
 // MOTOR
 CytronMD motor;
 
-// PLAYER SCORE¨
+// PLAYER SCORE
 int currentPlayerScore;
 int highScore = 1000;
 
