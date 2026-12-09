@@ -19,6 +19,8 @@ class StartStop{
   public:
     StartStop(int pinA, int pinB);
 
+    void begin();
+
     bool ufoIsOnPlatform();
 
     void prepareLiftDetection();
