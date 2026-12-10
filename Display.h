@@ -20,7 +20,7 @@ class Display {
   public:
 
     // CONSTRUCTOR FOR CREATING DISPLAY OBJECT
-    Display(int adress);
+    Display(int adress, int columns, int rows);
 
     // FUNCTIONS
     void timer();
