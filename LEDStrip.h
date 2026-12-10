@@ -13,9 +13,11 @@ void waitingCaseOneRedMoving();
 
 void randomPlayingColors();
 
-void turnAllRed();
+void crashRed();
 
 void turnAllGreen();
+
+void turnAllBlue();
 
 void blinkAllGreen();
 
