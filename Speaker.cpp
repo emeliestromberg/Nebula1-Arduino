@@ -21,7 +21,7 @@ void Speaker::randomPlayingSong(){
 }
 
 void Speaker::crashSound(){
-  int randomCrash = random(firstCrashSound, lastCrashSound + 1);
+  int randomCrash = random(firstCrashSound, lastCrashSound + 1);        // byt till forloop, random is not random
   myDFPlayer.playMp3Folder(randomCrash);
 }
 
