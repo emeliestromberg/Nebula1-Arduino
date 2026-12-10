@@ -71,6 +71,9 @@ Speaker speaker2;
 
 // MOTOR
 CytronMD motor;
+unsigned long playingStartTime = 0;         // to delay motor 1 sec after start to not get tanlged in cords
+unsigned long motorSlowDownTime = 0;        // to smoothly stop the motor
+int slowDownStep = 0;
 
 // PLAYER SCORE
 int currentPlayerScore;
