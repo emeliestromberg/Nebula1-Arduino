@@ -2,8 +2,8 @@
 #include "Display.h"
 
 
-Display::Display(int adress)
-    : lcd(adress, 16, 2){
+Display::Display(int adress, int columns, int rows)
+    : lcd(adress, columns, rows){
 }
 
   // FUNCTIONS
@@ -67,18 +67,16 @@ void Display::printTimePenalty(int timePenalty){
   lcd.print("Penalty: ");
   lcd.setCursor(9, 1);
   lcd.print(timePenalty);
-  lcd.setCursor(11, 1);
+  lcd.setCursor(13, 1);
   lcd.print("sec");
 }
 
 void Display::printHighScore(int highScore){
   lcd.clear();
-  lcd.setCursor(0, 0);
-  lcd.print("Fastest time:");
-  lcd.setCursor(0, 1);
+  lcd.setCursor(4, 0);
   lcd.print(highScore);
-  lcd.setCursor(4, 1);
-  lcd.print(" sec");
+  lcd.setCursor(9, 0);
+  lcd.print("sec");
 }
 
 
@@ -87,10 +85,10 @@ void Display::printHighScore(int highScore){
 void Display::pressButtonMessage() {
 
   lcd.clear();
-  lcd.setCursor(0, 0);
+  lcd.setCursor(2, 0);
   lcd.print("Press button");
-  lcd.setCursor(0, 1);
-  lcd.print("to start");
+  lcd.setCursor(4, 1);
+  lcd.print("to play");
 }
 
 void Display::ufoNotOnPlatformMessage(){
@@ -103,9 +101,9 @@ void Display::ufoNotOnPlatformMessage(){
 
 void Display::liftUfoToStartMessage(){
   lcd.clear();
-  lcd.setCursor(0, 0);
+  lcd.setCursor(4, 0);
   lcd.print("Lift UFO");
-  lcd.setCursor(0, 1);
+  lcd.setCursor(4, 1);
   lcd.print("to start");
 }
 
