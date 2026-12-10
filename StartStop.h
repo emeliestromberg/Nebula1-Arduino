@@ -1,7 +1,7 @@
 #ifndef StartStop_h
 #define StartStop_h
 #include "Arduino.h"
-
+#include "CytronMotorDriver.h"
 
 class StartStop{
 
@@ -32,6 +32,8 @@ class StartStop{
     int getStartPin();
 
     int getFinishPin();
+
+    void motorSlowDown(CytronMD &motor, int &slowDownStep, int hitCounter, unsigned long &motorSlowDownTime);
 
 };
 
