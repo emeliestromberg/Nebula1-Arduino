@@ -106,3 +106,31 @@ int StartStop::getStartPin() {
 int StartStop::getFinishPin() {
     return finishPin;
 }
+
+void StartStop::motorSlowDown(CytronMD &motor, int &slowDownStep, int hitCounter, unsigned long &motorSlowDownTime){
+
+    if (slowDownStep >= 4) {
+        return;
+    }
+
+    if (slowDownStep == 0 || millis() - motorSlowDownTime >= 2000) {
+
+        slowDownStep++;
+        motorSlowDownTime = millis();
+
+        if (hitCounter > 8) {
+            motor.setSpeed(95 - slowDownStep * 20);
+        }
+        else if (hitCounter > 4) {
+            motor.setSpeed(80 - slowDownStep * 15);
+        }
+        else if (hitCounter > 0) {
+            motor.setSpeed(65 - slowDownStep * 10);
+        }
+        else {
+            motor.setSpeed(0);
+            slowDownStep = 4;
+        }
+    }
+
+}
