@@ -6,8 +6,8 @@
 Game::Game() 
 
     // CREATE OBJECTS
-:   controlDisplay(0x27),
-    highScoreDisplay(0x26),
+:   controlDisplay(0x26, 16, 2),
+    highScoreDisplay(0x27, 8, 1),
     startstop(2, 8),
     speaker1(10, 11),
     speaker2(9,13),
@@ -58,8 +58,7 @@ void Game::update() {
 
       // Detect a new button press
       if (buttonState == LOW && lastButtonState == HIGH) {
-        speaker1.startSound();
-        gamestate = CHECK_UFO_ON_PLATFORM;                          //här tog jag bort en debounce, om det behöver felsökas sen
+        gamestate = CHECK_UFO_ON_PLATFORM;  
       }
       lastButtonState = buttonState;
     break;
@@ -68,7 +67,6 @@ void Game::update() {
     case CHECK_UFO_ON_PLATFORM:
 
       if(startstop.ufoIsOnPlatform()){
-        startstop.prepareLiftDetection();
         gamestate = READY;
       }
       else{ 
@@ -97,48 +95,48 @@ void Game::update() {
     
     case PLAYING:
 
-      // START EVERYTHING MADAFAKA          //satte in en state change men ej testat koden efter, kolla här vid felsökning
+      // HAPPENS ONE TIME 
       if (stateChanged) {
-        motor.setSpeed(70);
-        speaker1.randomPlayingSong();
-        randomPlayingColors();
-        controlDisplay.timer();
+        playingStartTime = millis();
         lastGamestate = gamestate;
       }
 
-      // READ HIT AND START BUTTON
+      // READ HIT AND START BUTTON & PRINT TIME TO DISPLAY & START LIGHTS & START MOTOR
       ufoWireStateTouch = digitalRead(ufoWirePin);
       buttonState = digitalRead(startButtonPin);
+      controlDisplay.timer();
+      turnAllBlue();
+      if (millis() - playingStartTime >= 500) {
+        motor.setSpeed(50);
+      }
+
 
       // CHECK FOR HIT
-      if(currentTime - prevTime > 200){        // vi checkar för nudd varje 0,2 sekunder
+      if(currentTime - prevTime > 50){        // vi checkar för nudd varje 0,05 sekunder
         
         if (ufoWireStateTouch == LOW && lastUfoWireStateTouch == HIGH) {            // if det är en ny touch
           hitCounter++;                                            
-          controlDisplay.printTimePenalty(hitCounter * 5);
-          speaker2.crashSound();
-          turnAllRed();
+          controlDisplay.printTimePenalty(hitCounter * 10);
+          crashRed();
         }
 
-        randomPlayingColors();
         lastUfoWireStateTouch = ufoWireStateTouch;                    
         prevTime = currentTime;
       }
 
       // WHAT HAPPENS AT EVERY HIT
-      if(hitCounter >= 3){
-        motor.setSpeed(140);
+      if(hitCounter > 8){
+        motor.setSpeed(95);
       }
-      else if(hitCounter == 1){
-        motor.setSpeed(90);
+      else if(hitCounter > 4 && hitCounter <= 8){
+        motor.setSpeed(80);
       }
-      else if(hitCounter == 2){
-        motor.setSpeed(110);
+      else if(hitCounter > 0 && hitCounter <= 4){
+        motor.setSpeed(65);
       }
 
       // PLAYER REACHES FINISH
       if(startstop.isFinishReached()){
-        speaker1.finishSound();
         normalFinish = true;
         gamestate = GAME_OVER;
         break;
@@ -146,10 +144,9 @@ void Game::update() {
 
       // START BUTTON IS PRESSED FOR MANUAL GAME RESET
       if (buttonState == LOW && lastButtonState == HIGH) {
-        speaker1.silence();
         normalFinish = false;
         gamestate = GAME_OVER;
-        lastButtonState = buttonState;        //här tog jag bort en debounce, om det behöver felsökas sen
+        lastButtonState = buttonState;       
       }
       lastButtonState = buttonState;
 
@@ -158,15 +155,31 @@ void Game::update() {
 
     case GAME_OVER:
 
+    // Runs once when entering GAME_OVER
+    if (stateChanged) {
+        motorSlowDownTime = millis();
+        slowDownStep = 0;
+        lastGamestate = gamestate;
+    }
+
+    // Runs continuously throughout GAME_OVER
+    startstop.motorSlowDown(motor, slowDownStep, hitCounter, motorSlowDownTime);
+    
+
       switch (gameOverState) {
 
         case STOP_EVERYTHING:
-          controlDisplay.stopTimer();
-          motor.setSpeed(0);
-          lastGamestate = gamestate;
+          if (stateChanged) {
+            controlDisplay.stopTimer();
+            motorSlowDownTime = millis();
+            slowDownStep = 0;
+            lastGamestate = gamestate;
+          }
+
+          startstop.motorSlowDown(motor, slowDownStep, hitCounter, motorSlowDownTime);
 
           if(normalFinish){
-            currentPlayerScore = controlDisplay.getPlayerTime() + hitCounter * 5;
+            currentPlayerScore = controlDisplay.getPlayerTime() + hitCounter * 10;
             controlDisplay.PlayerScoreMessage(currentPlayerScore);
             gameOverTimer = currentTime;
             gameOverState = NORMAL_FINISH;
@@ -177,10 +190,9 @@ void Game::update() {
           break;
 
           case NORMAL_FINISH:
+          turnAllGreen();
 
-          blinkAllGreen();
-
-          if (currentTime - gameOverTimer > 3000) {    // Shows player score for 3 sec
+          if (currentTime - gameOverTimer > 5000) {    // Shows player score for 5 sec
             if (currentPlayerScore < highScore) {
               highScore = currentPlayerScore;
               highScoreDisplay.printHighScore(highScore);
@@ -195,15 +207,15 @@ void Game::update() {
           break;
 
           case SAY_BYE:
-      
-            turnAllGreen(); 
-            if (currentTime - gameOverTimer > 2500) {  // Shows high score or thank you for 2.5 sec
+
+            if (currentTime - gameOverTimer > 3000) {  // Shows high score or thank you for 2.5 sec
               gameOverState = RESET_GAME;
             }
           break;
 
         case RESET_GAME:
-        
+
+          slowDownStep = 0;
           controlDisplay.resetTimer();
           lastUfoWireStateTouch = HIGH;
           hitCounter = 0;
@@ -219,3 +231,6 @@ void Game::update() {
   }
 
 }
+
+
+
